@@ -127,6 +127,8 @@ export const projects = [
     decisions: [
       { title: '프롬프트 재작성을 서버 VLM에 맡김', desc: '사용자 요청 문장을 그대로 편집 모델에 넣으면 원본 맥락이 빠진다. 원본을 실제로 본 VLM이 편집 지시를 다시 쓰게 해 결과 일관성을 높였다.' },
       { title: '호출 기준 가이드 문서', desc: '에이전트가 상황에 맞는 API를 잘 고르지 못하는 문제는 용도별 호출 기준을 적은 가이드 문서를 읽게 해서 풀었다.' },
+      { title: '분석·편집을 독립 도구로 분리', desc: '분석과 편집을 각각 독립된 MCP 도구로 열어 두어, 새 모델이 생기면 도구 하나만 더 붙이면 된다.' },
+      { title: 'VLM은 호스트, 편집 모델은 컨테이너', desc: 'VLM은 호스트의 llama-server로, 편집 모델은 Docker Compose 컨테이너(PyTorch BF16)로 나눠 띄웠다. 편집 서버에는 GPU 예약과 상태 확인을 붙였다.' },
     ],
     troubleshooting: [
       {
@@ -137,9 +139,17 @@ export const projects = [
         problem: '짧은 사용자 요청만으로는 편집 결과가 원본과 동떨어짐',
         solution: '서버 VLM이 원본을 분석해 구도·대상·변경점을 담은 프롬프트로 재작성한 뒤 편집 모델에 전달했다.',
       },
+      {
+        problem: '상품 이미지에서 프린팅만 따로 필요하다는 요청이 들어옴',
+        solution: '로고를 지운 편집 결과와 원본의 차이를 구해 프린팅만 투명 배경으로 뽑는 기능을 추가했다.',
+      },
+      {
+        problem: '에이전트가 상황에 맞는 API를 잘 고르지 못함',
+        solution: '용도별 호출 기준을 적은 가이드 문서를 에이전트가 읽게 했다.',
+      },
     ],
     achievements: [
-      '',      // 성과 수치 입력
+      '사용자는 "이 이미지를 이렇게 바꿔 줘"만 말하면 되고 모델 이름이나 파라미터를 알 필요가 없는 호출 구조',
       '기획·사업팀과 개발자 등 3개 이상 팀이 UI 목업·화면 초안 작업에 사용',
     ],
     skills: ['MCP', 'Claude Code', 'Qwen3-VL-32B', 'Qwen-Image-Edit', 'llama.cpp', 'PyTorch', 'Docker Compose', 'Python'],
@@ -180,6 +190,9 @@ export const projects = [
       { title: '색 대신 형태로 임베딩', desc: '원본 이미지 임베딩은 색·배경 영향이 커서, 영역 분리 후 깊이 지도로 바꿔 실루엣과 입체감이 검색 기준이 되게 했다.' },
       { title: '의류와 헤어 파이프라인 분리', desc: '의류와 헤어는 특성이 달라 파이프라인을 둘로 나눴다. 헤어는 텍스트 프롬프트 기반 SAM3와 Marigold 깊이 모델을 쓰고, 색인 파일도 따로 둬 한쪽만 다시 만들 수 있다.' },
       { title: '정확 검색 색인(IndexFlatIP)', desc: '벡터를 정규화해 내적이 곧 코사인 유사도가 되게 하고, 근사 색인 없이 정확 검색을 썼다.' },
+      { title: '헤어는 상단 30%만 사용', desc: '헤어는 이미지 위쪽에 몰려 있어 상단 30%만 잘라 쓰고, 의류는 SegFormer가 상의·하의·한벌옷을 클래스 번호로 바로 분리하게 했다.' },
+      { title: '증분 색인과 색인 분리', desc: '새 이미지가 들어오면 전체를 다시 만들지 않고 추가분만 색인한다. 의류와 헤어는 색인 파일이 따로라 한쪽을 다시 만들어도 다른 쪽에 영향이 없다.' },
+      { title: '운영 스크립트를 역할별로 분리', desc: 'DB 구축, 명령줄 검색, 파일 이름과 실제 경로를 잇는 Tkinter 도구를 나눠 두어 신발·액세서리 같은 대상이 늘어도 같은 구조로 붙일 수 있다.' },
     ],
     troubleshooting: [
       {
@@ -190,9 +203,17 @@ export const projects = [
         problem: '의류와 헤어는 특성이 달라 같은 방식으로 형태를 뽑기 어려움',
         solution: '헤어는 SAM3 텍스트 프롬프트로 헤어·얼굴·모자를 구분하고 상단 영역을 잘라 별도 파이프라인으로 처리했다.',
       },
+      {
+        problem: '검색 결과에 다른 성별 에셋이 섞여 나옴',
+        solution: '에셋 경로의 female·male 폴더명으로 걸러 성별 조건을 줄 수 있게 했다.',
+      },
+      {
+        problem: '새 이미지가 들어올 때마다 전체 색인을 다시 만들어야 함',
+        solution: '추가된 이미지만 색인하는 증분 방식으로 바꿨다.',
+      },
     ],
     achievements: [
-      '',      // 성과 수치 입력
+      '이미지를 올리고 대상(상의·하의·전체·헤어)과 성별만 고르면 비슷한 순서대로 결과가 나오는 웹 화면 제공',
       '디자이너가 사내 캐릭터 에셋 5만 장을 형태 기준으로 검색하는 도구로 사용',
     ],
     skills: ['CLIP', 'Faiss', 'SegFormer', 'SAM3', 'Distill-Any-Depth', 'Marigold', 'FastAPI', 'Python'],
@@ -281,12 +302,30 @@ export const projects = [
       '오디션 게임의 신규 아이템 QA 테스트 전 과정을 자동화한 Windows 내부 도구. xlsx QA 리스트를 읽어 패션몰·커플샵에서 NEW 마크 표시 확인, 아이템 구매·착용, 재화 차감, 리소스 무결성 검사를 게임 창에서 직접 자동 실행. C# 클라이언트 + Python OCR 서버 분리 아키텍처로 단독 설계·구현.',
     background:
       'QA 담당자가 신규 아이템 업데이트마다 게임에 직접 접속해 패션몰·커플샵 등 각 화면에서 항목별 테스트를 수동으로 반복 수행하고 있었다. 처리 항목이 많아질수록 누락 위험과 담당자 피로도가 높아지는 구조적 문제가 있었다. 게임 보안(안티치트)이 표준 Win32 캡처·입력 API를 차단해 자동화 구현 자체가 까다로웠다.',
+    metrics: [
+      { value: '~10K', label: 'C# 자동화 코드 (줄)' },
+      { value: '130', label: '실험·검증 스크립트' },
+      { value: '4', label: '비교한 OCR 엔진' },
+      { value: '4단계', label: '텍스트 매칭 (일치→포함→부분→유사도)' },
+    ],
+    architecture: [
+      { title: 'QA 리스트', desc: '매주 바뀌는 xlsx에서 아이템과 점검 항목을 읽어 실행 순서를 만든다' },
+      { title: 'C# 클라이언트', desc: '화면 캡처·입력·시나리오 실행을 맡는 .NET 8 Windows 프로그램' },
+      { title: '캡처·입력 계층', desc: 'DXGI 화면 캡처, PostMessage → SendInput → Interception 순 입력 전환' },
+      { title: 'OCR 서버', desc: 'Python REST 서버. PaddleOCR PP-OCRv5를 GPU에 상주시켜 글자 위치·존재 확인·템플릿 매칭을 API로 제공' },
+    ],
+    decisions: [
+      { title: '고정 좌표 대신 글자·이미지로 찾기', desc: '버튼 좌표를 박아 두면 해상도나 UI 배치가 바뀔 때마다 코드를 고쳐야 했다. OCR로 읽은 글자와 OpenCV 템플릿 매칭·HSV 색상 검출로 버튼과 NEW 마크, 대화상자를 화면에서 직접 찾게 했다.' },
+      { title: 'OCR 엔진 비교 후 서버로 분리', desc: 'Tesseract, EasyOCR, Surya, PaddleOCR을 한글 인식과 속도로 비교해 PaddleOCR을 골랐다. 호출마다 모델을 올리던 방식 대신 서버가 켜질 때 한 번만 올리는 REST 서버로 분리했다.' },
+      { title: '글자가 조금 틀려도 찾는 4단계 매칭', desc: '완전 일치, 포함, 부분 일치, 유사도 비교 순으로 내려가며 찾아 OCR 오인식이 있어도 버튼을 놓치지 않게 했다.' },
+      { title: '화면 요소를 말로 찾는 VLM은 시험까지', desc: 'Florence-2와 LLaVA 같은 VLM으로 화면 요소 위치를 말로 찾는 방법도 시험해 봤다.' },
+    ],
     coreFeatures: [
       'xlsx QA 리스트 파싱 → 패션몰·커플샵 NEW 마크 확인·구매·착용·재화 차감·리소스 무결성 테스트 항목별 자동 실행',
       'PaddleOCR 기반 게임 UI 텍스트 인식 + 템플릿 매칭(OpenCV)으로 NEW 마크·버튼·다이얼로그 동적 탐지',
-      'DXGI Desktop Duplication API(DirectX 11) 기반 화면 캡처로 안티치트(Xigncode 등) 우회',
-      'SendInput·PostMessage·Interception Driver 3중 입력 방식 자동 전환으로 안티치트 입력 차단 해소',
-      'Python HTTP 서버 기반 PaddleOCR REST API 서버 — 서버 시작 시 1회 모델 로드·메모리 상주, GPU/CPU 자동 감지',
+      'DXGI Desktop Duplication(DirectX 11) 기반 화면 캡처로 BitBlt가 검은 화면만 돌려주는 안티치트 환경에서도 화면 읽기',
+      '창 메시지 → SendInput → Interception 드라이버 순으로 입력 방식을 바꿔 가며 안티치트 환경에서 입력 전달',
+      'PaddleOCR을 REST 서버로 분리해 글자 위치 찾기·존재 확인·템플릿 매칭·확대 인식을 API로 제공, 서버 시작 시 모델을 한 번만 올려 GPU(없으면 CPU)에 상주',
       '한글 입력 자동 변환 처리 (두벌식 자모 분해 → 영문 키 시퀀스 매핑)',
     ],
     troubleshooting: [
@@ -295,21 +334,37 @@ export const projects = [
         solution: 'DXGI Desktop Duplication API(DirectX 11)로 전환해 드라이버 레벨 캡처, 안티치트 우회 성공',
       },
       {
-        problem: '안티치트가 SendInput 후킹으로 키·마우스 입력을 차단, 자동화 동작 불가',
-        solution: 'Interception Driver를 최종 수단으로 추가해 SendInput → PostMessage → Interception 3단계 자동 전환 구조 구현',
+        problem: '창 메시지(PostMessage)로 보낸 클릭은 게임이 무시하고, SendInput마저 막히는 경우가 있어 자동 입력이 안 됨',
+        solution: 'SendInput으로 바꾸고, 그마저 막히면 Interception 드라이버로 넘어가는 단계별 전환 구조를 넣었다.',
       },
       {
         problem: 'Tesseract를 로컬 라이브러리로 직접 호출하면 매 추론마다 모델 초기화 지연 발생, 한글 인식률 낮음',
         solution: 'Python 서버 분리 아키텍처로 전환 — 서버 기동 시 1회만 모델 로드·GPU 상주, PaddleOCR 한글 특화 모델로 교체',
       },
+      {
+        problem: '버튼 활성 상태를 픽셀 색으로 보면 조명에 따라 판정이 흔들림',
+        solution: '활성·비활성 이미지 두 장을 미리 두고 어느 쪽과 더 비슷한지로 판단했다.',
+      },
+      {
+        problem: '팝업 위치가 매번 달라 버튼 좌표를 고정할 수 없음',
+        solution: '컬러 템플릿으로 팝업을 찾은 뒤 사각형 비율로 버튼 좌표를 계산했다.',
+      },
+      {
+        problem: '요일마다 탭 위치가 바뀌는 원데이마켓, 작은 라이선스 아이콘이 다른 곳에서도 일치함',
+        solution: '요일 글자가 모인 줄을 OCR로 찾아 7등분해 탭을 정했고, 아이콘은 일치 기준을 낮추는 대신 아이템 이름 왼쪽에 있을 때만 인정했다.',
+      },
+      {
+        problem: '상점마다 검색창에 입력할 수 있는 길이가 다름(패션몰 21바이트, 마스코트 14바이트, 커플샵 16바이트)',
+        solution: '상점별 길이에 맞춰 입력하고, 한글은 두벌식 자모를 영문 키 입력으로 바꿔 넣었다.',
+      },
     ],
     tasks: [
       'xlsx QA 리스트 파싱 및 테스트 항목 자동 실행 엔진 구현 (패션몰 NEW 확인, 커플샵 NEW 확인, 구매·착용, 재화 차감, 리소스 무결성 등)',
-      'Python HTTP 서버 기반 PaddleOCR REST API 서버 직접 설계·구현 — GPU/CPU 자동 감지, 7개 엔드포인트, 4단계 텍스트 매칭 알고리즘',
+      'PaddleOCR REST 서버 직접 설계·구현 — GPU/CPU 자동 전환, 완전 일치·포함·부분 일치·유사도 비교 4단계 텍스트 매칭',
       'Tesseract·EasyOCR·Surya·PaddleOCR 4종 OCR 엔진 직접 비교 평가 후 PaddleOCR 최종 선정',
       'DXGI Desktop Duplication API(DirectX 11) 기반 화면 캡처로 게임 보안(안티치트) 우회',
       'OCR 글자 위치와 OpenCV 템플릿 매칭으로 하드코딩 좌표 → 동적 UI 인식 구조 전환',
-      'SendInput·PostMessage·Interception Driver 3중 입력 방식 자동 전환 구현',
+      '창 메시지 → SendInput → Interception 드라이버 순으로 입력 방식을 바꿔 가며 안티치트 환경에서 입력 전달',
       '한글 입력 자동 변환 처리 (두벌식 자모 분해 → 영문 키 시퀀스 매핑)',
     ],
     achievements: [
@@ -339,6 +394,16 @@ export const projects = [
       { value: '3', label: '업스케일 배율 (2x·4x·8x)' },
       { value: '2', label: '통합한 오픈소스 모델' },
     ],
+    architecture: [
+      { title: '웹 화면', desc: 'Gradio 탭 4개 — 초해상도(2·4·8배), 배경 제거, 새 배경 합성, ZIP 일괄 처리' },
+      { title: '알파 보존 계층', desc: '이미지를 채널 정보 그대로 읽어 RGB와 알파를 나누고, 모델에는 RGB만 넣은 뒤 결과에 알파를 다시 붙인다' },
+      { title: '모델', desc: '초해상도 InvSamplerSR(RGB 3채널 입력), 배경 제거 U²-Net' },
+      { title: '배포', desc: '의존성을 Docker 이미지로 고정해 사내 GPU 서버에 배포' },
+    ],
+    decisions: [
+      { title: '모델은 그대로 두고 바깥에서 알파를 지킴', desc: '원작자에게 RGBA 지원을 문의하니 시도는 가능하지만 투명 배경으로 학습한 모델은 아니라는 답을 받았다. 모델을 고치는 대신 RGB와 알파를 나눠 처리하고 결과에 알파를 다시 붙이는 쪽으로 방향을 잡았다.' },
+      { title: '배경 제거 결과를 합성까지 연결', desc: '배경을 지운 객체를 새 배경에 크기와 위치를 맞춰 합성하는 기능까지 한곳에 묶어 두 툴을 오가던 작업을 줄였다.' },
+    ],
     coreFeatures: [
       '초해상도 2x·4x·8x, 배경 제거, 두 기능 연속 처리, ZIP 일괄 처리',
       '초해상도 경로를 RGBA 입출력으로 확장해 투명 배경 리소스 처리',
@@ -354,9 +419,17 @@ export const projects = [
         problem: '여러 장을 처리할 때 한 장씩 올리고 받아야 함',
         solution: 'ZIP 업로드·다운로드 일괄 처리 탭을 만들었다.',
       },
+      {
+        problem: 'OpenCV가 RGBA를 그대로 저장하지 못하고 JPEG와 PNG 저장 옵션도 다름',
+        solution: 'BGRA로 바꿔 저장하고 JPEG와 PNG의 저장 옵션을 나눠 처리했다.',
+      },
+      {
+        problem: '일괄 처리에서 파일 이름이 겹치고 임시 파일이 쌓여 디스크·메모리를 차지함',
+        solution: '이름 규칙을 정해 겹치지 않게 하고 처리 중 생긴 임시 파일을 정리했다.',
+      },
     ],
     achievements: [
-      '',      // 성과 수치 입력
+      '투명 배경 PNG도 바로 업스케일할 수 있게 되어 그래픽 파트가 따로 돌리던 작업이 없어짐',
       '그래픽 파트 실무 도구로 채택',
     ],
     skills: ['InvSamplerSR', 'U²-Net', 'OpenCV', 'NumPy', 'Gradio', 'Docker', 'Python'],
