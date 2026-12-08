@@ -2,7 +2,7 @@ import { Wrench, ScanSearch, Gamepad2, AudioLines, Music4, Boxes, Plug, Search, 
 
 const ICONS = {
   augraphics: ScanSearch, 'max-autofix': Wrench, aucontrol: Gamepad2, tts: AudioLines, midi: Music4,
-  'vlm-mcp': Plug, 'asset-search': Search, 'texture-gen': Shirt, 'image-service': ImageUp,
+  'vlm-mcp': Plug, 'asset-search': Search, 'image-service': ImageUp,
 }
 
 export default function ProjectBanner({ p, large = false }) {
