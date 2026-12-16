@@ -9,7 +9,7 @@ export const profile = {
   site: 'https://berryperi.github.io/',
   highlights: [
     { value: '2Y+', label: 'Game AI 실무' },
-    { value: '9', label: '사내 AI·자동화 프로젝트' },
+    { value: '7', label: '사내 AI·자동화 프로젝트' },
     { value: '130+', label: '피드백 기반 규칙 개정' },
     { value: '50K', label: '벡터 검색 에셋 (공동)' },
   ],
